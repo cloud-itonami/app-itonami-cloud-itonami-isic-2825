@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2825
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.foodbeveragetobaccomachineryplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2825")
+  (:iri-base "https://itonami.cloud/ns/food-beverage-tobacco-machinery-plant-operations#")
+
+  (class :food-beverage-tobacco-machinery-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:food-beverage-tobacco-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :food-beverage-tobacco-machinery-plant-operations/batchId)
+    (:required [:food-beverage-tobacco-machinery-plant-operations/batchId :food-beverage-tobacco-machinery-plant-operations/productType :food-beverage-tobacco-machinery-plant-operations/loadRunSpeed :food-beverage-tobacco-machinery-plant-operations/quantity :food-beverage-tobacco-machinery-plant-operations/defectRate :food-beverage-tobacco-machinery-plant-operations/startedAt :food-beverage-tobacco-machinery-plant-operations/completedAt :food-beverage-tobacco-machinery-plant-operations/maintenanceId :food-beverage-tobacco-machinery-plant-operations/concernId :food-beverage-tobacco-machinery-plant-operations/operatorId])
+    (:invariant "A batch must have a non-null productType and quantity > 0 before startedAt is set; completedAt must be after startedAt.")
+    (:meaning "Governs the state transitions of a machinery production batch from initiation through assembly, testing, and completion."))
+
+  (class :food-beverage-tobacco-machinery-plant-operations/EquipmentMaintenanceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:food-beverage-tobacco-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :food-beverage-tobacco-machinery-plant-operations/maintenanceId)
+    (:required [:food-beverage-tobacco-machinery-plant-operations/maintenanceId :food-beverage-tobacco-machinery-plant-operations/equipmentId :food-beverage-tobacco-machinery-plant-operations/maintenanceType :food-beverage-tobacco-machinery-plant-operations/scheduledAt :food-beverage-tobacco-machinery-plant-operations/completedAt :food-beverage-tobacco-machinery-plant-operations/isOverdue])
+    (:invariant "scheduledAt must be <= completedAt when isOverdue is false; equipmentId must reference a valid equipment identifier.")
+    (:meaning "Enforces that equipment maintenance is scheduled before or within the window of equipment use in production."))
+
+  (class :food-beverage-tobacco-machinery-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:food-beverage-tobacco-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :food-beverage-tobacco-machinery-plant-operations/concernId)
+    (:required [:food-beverage-tobacco-machinery-plant-operations/concernId :food-beverage-tobacco-machinery-plant-operations/severity :food-beverage-tobacco-machinery-plant-operations/category :food-beverage-tobacco-machinery-plant-operations/description :food-beverage-tobacco-machinery-plant-operations/reportedAt :food-beverage-tobacco-machinery-plant-operations/resolvedAt :food-beverage-tobacco-machinery-plant-operations/isResolved :food-beverage-tobacco-machinery-plant-operations/entryId])
+    (:invariant "If severity is 'critical' and isResolved is false, no associated ProductionBatch may have a non-null completedAt.")
+    (:meaning "Routes safety concerns to the appropriate severity-handling path and ensures critical concerns block batch completion."))
+
+  (class :food-beverage-tobacco-machinery-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:food-beverage-tobacco-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :food-beverage-tobacco-machinery-plant-operations/shipmentId)
+    (:required [:food-beverage-tobacco-machinery-plant-operations/shipmentId :food-beverage-tobacco-machinery-plant-operations/destination :food-beverage-tobacco-machinery-plant-operations/carrier :food-beverage-tobacco-machinery-plant-operations/shippedAt :food-beverage-tobacco-machinery-plant-operations/isDelivered :food-beverage-tobacco-machinery-plant-operations/batchId])
+    (:invariant "A ShipmentOrder cannot be dispatched (shippedAt non-null) unless all linked ProductionBatches have completedAt set.")
+    (:meaning "Coordinates outbound shipment of finished machinery, linking production batches to carrier and destination logistics."))
+
+  (class :food-beverage-tobacco-machinery-plant-operations/PlantOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:food-beverage-tobacco-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :food-beverage-tobacco-machinery-plant-operations/operatorId)
+    (:required [:food-beverage-tobacco-machinery-plant-operations/operatorId :food-beverage-tobacco-machinery-plant-operations/displayName :food-beverage-tobacco-machinery-plant-operations/certificationLevel :food-beverage-tobacco-machinery-plant-operations/isActive])
+    (:invariant "recordedAt values must be strictly monotonically increasing; payloadHash must be a valid SHA-256 hex string.")
+    (:meaning "Ensures the append-only audit ledger maintains cryptographic integrity and ordered recording of all plant operations decisions."))
+
+  (class :food-beverage-tobacco-machinery-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:food-beverage-tobacco-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :food-beverage-tobacco-machinery-plant-operations/entryId)
+    (:required [:food-beverage-tobacco-machinery-plant-operations/entryId :food-beverage-tobacco-machinery-plant-operations/actionName :food-beverage-tobacco-machinery-plant-operations/recordedAt :food-beverage-tobacco-machinery-plant-operations/payloadHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only immutable record in the plant operations audit ledger, capturing state transitions and decisions made by the Governor."))
+
+  (relation :food-beverage-tobacco-machinery-plant-operations/batchContainsUnit
+    (:from :food-beverage-tobacco-machinery-plant-operations/ProductionBatch)
+    (:to :food-beverage-tobacco-machinery-plant-operations/ShipmentOrder)
+    (:foreign-key :food-beverage-tobacco-machinery-plant-operations/batchId))
+
+  (relation :food-beverage-tobacco-machinery-plant-operations/equipmentMaintainsBatch
+    (:from :food-beverage-tobacco-machinery-plant-operations/EquipmentMaintenanceRecord)
+    (:to :food-beverage-tobacco-machinery-plant-operations/ProductionBatch)
+    (:foreign-key :food-beverage-tobacco-machinery-plant-operations/maintenanceId))
+
+  (relation :food-beverage-tobacco-machinery-plant-operations/concernAffectsBatch
+    (:from :food-beverage-tobacco-machinery-plant-operations/SafetyConcern)
+    (:to :food-beverage-tobacco-machinery-plant-operations/ProductionBatch)
+    (:foreign-key :food-beverage-tobacco-machinery-plant-operations/concernId))
+
+  (relation :food-beverage-tobacco-machinery-plant-operations/operatorManagesBatch
+    (:from :food-beverage-tobacco-machinery-plant-operations/PlantOperator)
+    (:to :food-beverage-tobacco-machinery-plant-operations/ProductionBatch)
+    (:foreign-key :food-beverage-tobacco-machinery-plant-operations/operatorId))
+
+  (relation :food-beverage-tobacco-machinery-plant-operations/ledgerRecordsConcern
+    (:from :food-beverage-tobacco-machinery-plant-operations/AuditLedgerEntry)
+    (:to :food-beverage-tobacco-machinery-plant-operations/SafetyConcern)
+    (:foreign-key :food-beverage-tobacco-machinery-plant-operations/entryId))
+
+  (action :food-beverage-tobacco-machinery-plant-operations/log-production-batch
+    (:target :food-beverage-tobacco-machinery-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a production batch record with product-type, load-run-speed, quantity, and defect-rate data."))
+
+  (action :food-beverage-tobacco-machinery-plant-operations/schedule-equipment-maintenance
+    (:target :food-beverage-tobacco-machinery-plant-operations/EquipmentMaintenanceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new maintenance schedule entry for assembly, test-bench, or plant equipment."))
+
+  (action :food-beverage-tobacco-machinery-plant-operations/flag-safety-concern
+    (:target :food-beverage-tobacco-machinery-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern flagging worker-safety, mechanical-safety, or food-contact-material-compliance issues."))
+
+  (action :food-beverage-tobacco-machinery-plant-operations/dispatch-shipment-order
+    (:target :food-beverage-tobacco-machinery-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate an outbound shipment for finished machinery products and assign a carrier."))
+
+  (action :food-beverage-tobacco-machinery-plant-operations/append-audit-ledger-entry
+    (:target :food-beverage-tobacco-machinery-plant-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the plant operations audit ledger recording a state transition or decision."))
+
+  (action :food-beverage-tobacco-machinery-plant-operations/resolve-safety-concern
+    (:target :food-beverage-tobacco-machinery-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a safety concern as resolved and record the resolution timestamp."))
+
+)
