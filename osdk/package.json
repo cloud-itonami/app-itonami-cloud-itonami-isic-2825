@@ -1,12 +1,14 @@
 {
-  "name": "@itonami/food-beverage-tobacco-machinery-plant-operations-osdk",
+  "name": "@itonami/isic-2825-osdk",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.18 <25"
   },
-  "description": "Palantir Foundry OSDK & Kotoba OaC package for cloud-itonami/app-itonami-cloud-itonami-isic-2825 (FoodMachMfg Plant Operations Ontology) under ADR-2608130100 and ADR-0093.",
+  "description": "Palantir Foundry OSDK & Kotoba OaC package for cloud-itonami/app-itonami-cloud-itonami-isic-2825 (ISIC-2825 Canonical Taxonomy) under ADR-2608130100 and ADR-0093.",
+  "crossOntologyLinks": true,
+  "verificationState": "confirmed",
   "scripts": {
     "compile": "maker -i ontology.mts -o ontology.json",
     "build-sdk": "tsc --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",

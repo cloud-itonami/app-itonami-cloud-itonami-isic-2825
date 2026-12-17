@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProductionBatch } from './ProductionBatch.js';
+import type { Isic2825SchemeEntry } from './Isic2825SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,50 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ShipmentOrder {
+export namespace Isic2825Receipt {
   export type PropertyKeys =
-    | 'batchId'
-    | 'carrier'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'destination'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDelivered'
-    | 'shipmentId'
-    | 'shippedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly productionBatch: $SingleLinkAccessor<ProductionBatch>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic2825SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Carrier'
-     */
-    readonly carrier: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Destination'
-     */
-    readonly destination: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +70,39 @@ export namespace ShipmentOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsDelivered'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDelivered: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShipmentId'
+     *   display name: 'ReceiptId'
      */
-    readonly shipmentId: $PropType['string'];
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ShippedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shippedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace ShipmentOrder {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ShipmentOrder, ShipmentOrder.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2825Receipt, Isic2825Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ShipmentOrder.Props = keyof ShipmentOrder.Props,
-  > = $Osdk.Instance<ShipmentOrder, OPTIONS, K>;
+    K extends keyof Isic2825Receipt.Props = keyof Isic2825Receipt.Props,
+  > = $Osdk.Instance<Isic2825Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ShipmentOrder.Props = keyof ShipmentOrder.Props,
+    K extends keyof Isic2825Receipt.Props = keyof Isic2825Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ShipmentOrder extends $ObjectTypeDefinition {
+export interface Isic2825Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ShipmentOrder';
-  primaryKeyApiName: 'shipmentId';
+  apiName: 'Isic2825Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ShipmentOrder.ObjectSet;
-    props: ShipmentOrder.Props;
-    linksType: ShipmentOrder.Links;
-    strictProps: ShipmentOrder.StrictProps;
-    requiredProps: 'shipmentId';
-    apiName: 'ShipmentOrder';
-    description: 'An outbound shipment coordination record for finished machinery products leaving the plant.';
-    displayName: 'Shipment Order';
+    objectSet: Isic2825Receipt.ObjectSet;
+    props: Isic2825Receipt.Props;
+    linksType: Isic2825Receipt.Links;
+    strictProps: Isic2825Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic2825Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-2825.';
+    displayName: 'ISIC-2825 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,42 +160,30 @@ export interface ShipmentOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      productionBatch: $ObjectMetadata.Link<ProductionBatch, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic2825SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'shipmentId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Carrier'
-       */
-      carrier: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Destination'
-       */
-      destination: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +205,39 @@ export interface ShipmentOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDelivered'
+       *   display name: 'OntologyVerificationState'
        */
-      isDelivered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShipmentId'
+       *   display name: 'ReceiptId'
        */
-      shipmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShippedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      shippedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface ShipmentOrder extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ShipmentOrder';
+    rid: 'ri.Isic2825Receipt';
     status: 'ACTIVE';
-    titleProperty: 'shipmentId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ShipmentOrder = {
+export const Isic2825Receipt = {
   type: 'object',
-  apiName: 'ShipmentOrder',
+  apiName: 'Isic2825Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'shipmentId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ShipmentOrder',
+    rid: 'ri.Isic2825Receipt',
   },
-} satisfies ShipmentOrder & { internalDoNotUseMetadata: { rid: string } } as ShipmentOrder;
+} satisfies Isic2825Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic2825Receipt;
